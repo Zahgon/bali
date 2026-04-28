@@ -33,17 +33,11 @@ class ResourceFactory:
     def __call__(self, *args, **kwargs):
         @action()
         def list(self, *args, **kwargs):
-            if "list" in self._factory._dict_response_values:
-                return self._factory._dict_response_values["list"]
-
-            return self._factory._schema.find()
+            pass
 
         @action()
         def create(self, *args, **kwargs):
-            if "create" in self._factory._dict_response_values:
-                return self._factory._dict_response_values["create"]
-
-            raise NotImplementedError
+            pass
 
         @action()
         def get(self, pk):
@@ -61,10 +55,7 @@ class ResourceFactory:
 
         @action()
         def delete(self, *args, **kwargs):
-            if "delete" in self._factory._dict_response_values:
-                return self._factory._dict_response_values["delete"]
-
-            raise NotImplementedError
+            pass
 
         type_dict = self._get_resource_type_dict(locals())
 
@@ -84,14 +75,7 @@ class ResourceFactory:
 
     def _get_resource_type_dict(self, contexts):
         # defined resource class members
-        type_dict = {
-            "_factory": self,
-            "schema": self._schema,
-        }
-        for action_name in self._actions:
-            type_dict[action_name] = contexts[action_name]
-
-        return type_dict
+        pass
 
     def schema(self, *args, **kwargs):
         """Declare schema
@@ -107,29 +91,13 @@ class ResourceFactory:
         return self
 
     def all(self, *args, **kwargs):
-        self._push_action(GENERIC_ACTIONS)
-        return self
+        pass
 
     def list(self, *args, **kwargs):
-        response = args[0]
-
-        if isinstance(response, list):
-            response = response[0]
-
-        if isinstance(response, dict):
-            # noinspection PyUnresolvedReferences
-            schema_name = f"{humps.pascalize(self.resource_name)}Schema"
-            self._schema = create_model(schema_name, **response)
-
-            self._dict_response_values.update(list=args[0])
-
-        self._push_action("list")
-
-        return self
+        pass
 
     def create(self, func):
-        self._push_action("create")
-        return self
+        pass
 
     def get(self, *args, **kwargs):
         response = args[0]
@@ -152,8 +120,7 @@ class ResourceFactory:
         return self
 
     def delete(self, func):
-        self._push_action("delete")
-        return self
+        pass
 
 
 class ModelSchema(BaseModel):
@@ -168,22 +135,11 @@ class ModelSchema(BaseModel):
     @classmethod
     def push(cls, id=None, **kwargs):
         """When condition provided, execute update, otherwise create"""
-        if not id:
-            if len(cls._storage) <= 0:
-                next_id = 1
-            else:
-                next_id = cls._storage.keys()[-1] + 1
-            kwargs.update(id=next_id)
-            cls._storage[next_id] = kwargs
-
-        kwargs.update(id=id)
-        cls._storage[id] = kwargs
-        return kwargs
+        pass
 
     @classmethod
     def pop(cls, id):
-        del cls._storage[id]
-        return id
+        pass
 
     @classmethod
     def find(cls, id=None):
@@ -201,13 +157,11 @@ class DeclarativeAPI:
         return self.define(args[0])
 
     def define(self, resource_name):
-        resource_factory = ResourceFactory(resource_name)
-        self.resources_factories.append(resource_factory)
-        return resource_factory
+        pass
 
     def _clear(self):
         """Reset API values, most used in unittests"""
-        self.__init__()
+        pass
 
 
 API = DeclarativeAPI()

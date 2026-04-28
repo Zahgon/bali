@@ -35,26 +35,11 @@ GENERIC_ACTIONS = [
 class ResourceMeta(type):
     @property
     def _http_endpoint(self):
-        if self.http_endpoint:
-            endpoint = self.http_endpoint
-        else:
-            # Generate endpoint from resource name
-            name = self.__name__.replace('Resource', '')
-            words = humps.decamelize(name).split('_')
-            words[-1] = pluralize(words[-1])
-            endpoint = '-'.join(words)
-
-        if not endpoint.startswith('/'):
-            endpoint = f'/{endpoint}'
-        return endpoint
+        pass
 
     def _get_rpc_object(self, action):
         """The object being manipulated"""
-        name = self.__name__.replace('Resource', '')
-        if action == 'list':
-            name = pluralize(name)
-
-        return name
+        pass
 
 
 class Resource(metaclass=ResourceMeta):
@@ -89,38 +74,28 @@ class Resource(metaclass=ResourceMeta):
     # noinspection PyMethodFirstArgAssignment
     @classmethod
     def as_router(cls):
-        cls = pre_process(cls)
-        return RouterGenerator(cls)()
+        pass
 
     # noinspection PyMethodFirstArgAssignment
     @classmethod
     def as_servicer(cls, app):
-        return ServicerGenerator(cls)(app)
+        pass
 
 
 def pre_process(resource_cls):
     """Preprocess Resource"""
-
-    # Auto generate model schema
-    if resource_cls.schema is None:
-        if getattr(resource_cls, 'model', None) is not None:
-            resource_cls.schema = model_to_schema(
-                resource_cls.model,
-                partial=True,
-            )
-
-    return resource_cls
+    pass
 
 
 # noinspection PyUnresolvedReferences
 class Generator:
     @property
     def resource_name(self):
-        return self.cls.__name__.replace('Resource', '')
+        pass
 
     @property
     def primary_key(self):
-        return 'id'
+        pass
 
 
 # noinspection PyShadowingBuiltins,PyUnresolvedReferences,PyProtectedMember
@@ -152,166 +127,19 @@ class RouterGenerator(Generator):
         return self.router
 
     def check_permissions(self, resource):
-        for permission_class in self.cls.permission_classes:
-            permission = permission_class(resource)
-            if not permission.check():
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail='Permission Denied',
-                )
+        pass
 
     def _get_ordered_filters(self):
-        filters = OrderedDict()
-        for item in self.cls.filters:
-            k = item.keys().__iter__().__next__()
-            v = item.values().__iter__().__next__()
-            filters[k] = v
-        return filters
+        pass
 
     def get_endpoint(
         self, action, detail=False, methods=list, schema_in_annotation=None
     ):
         """Convert Resource instance method to FastAPI endpoint"""
-        resource = self.cls()
-        action_func = getattr(resource, action)
-
-        def endpoint(request: Request = None):
-            resource._request = request
-            self.check_permissions(resource)
-            return action_func()
-
-        async def async_endpoint(request: Request = None):
-            resource._request = request
-            self.check_permissions(resource)
-            return await action_func()
-
-        def endpoint_detail(pk: int, request: Request = None):
-            resource._request = request
-            self.check_permissions(resource)
-            return action_func(pk)
-
-        async def async_endpoint_detail(pk: int, request: Request = None):
-            resource._request = request
-            self.check_permissions(resource)
-            return await action_func(pk)
-
-        def endpoint_schema(
-            schema_in: BaseModel = None, request: Request = None, **kwargs
-        ):
-            resource._request = request
-            self.check_permissions(resource)
-            if 'get' in methods and schema_in_annotation:
-                schema_in = schema_in_annotation(**kwargs)
-            return action_func(schema_in)
-
-        async def async_endpoint_schema(
-            schema_in: BaseModel = None, request: Request = None, **kwargs
-        ):
-            resource._request = request
-            self.check_permissions(resource)
-            if 'get' in methods and schema_in_annotation:
-                schema_in = schema_in_annotation(**kwargs)
-            return await action_func(schema_in)
-
-        sig = inspect.signature(getattr(self.cls, action))
-
-        route = pick_route(action_func, async_endpoint, endpoint)
-        if detail:
-            route = pick_route(
-                action_func, async_endpoint_detail, endpoint_detail
-            )
-        elif 'schema_in' in sig.parameters:
-            route = pick_route(
-                action_func, async_endpoint_schema, endpoint_schema
-            )
-            params = list(sig.parameters.values())[1:]
-            if 'get' in methods and schema_in_annotation:
-                # Destructor the `schema_in` to Query
-                for field, annotation in schema_in_annotation.__fields__.items(
-                ):
-                    params = params[1:]
-                    params.append(
-                        inspect.Parameter(
-                            name=field,
-                            kind=inspect.Parameter.POSITIONAL_OR_KEYWORD,
-                            default=annotation.default,
-                            annotation=annotation.type_,
-                        )
-                    )
-                route.__signature__ = sig.replace(parameters=params)
-            else:
-                params = list(sig.parameters.values())[1:]
-
-            params.append(
-                inspect.Parameter(
-                    name='request',
-                    kind=inspect.Parameter.POSITIONAL_OR_KEYWORD,
-                    default=None,
-                    annotation=Request,
-                )
-            )
-            route.__signature__ = sig.replace(parameters=params)
-
-        return route
+        pass
 
     def add_route(self, action, extra):
-        if action == 'list':
-            self.router.add_api_route(
-                '',
-                list_(self),
-                methods=['GET'],
-                response_model=LimitOffsetPage[self.cls.schema],
-                summary=f'List {self.resource_name}'
-            )
-        elif action == 'create':
-            self.router.add_api_route(
-                '',
-                create_(self),
-                methods=['POST'],
-                response_model=self.cls.schema and Optional[self.cls.schema],
-                summary=f'Create {self.resource_name}',
-                status_code=status.HTTP_201_CREATED,
-            )
-        elif action == 'get':
-            self.router.add_api_route(
-                '/{%s}' % self.primary_key,
-                get_(self),
-                methods=['GET'],
-                response_model=self.cls.schema,
-                summary=f'Get {self.resource_name}',
-            )
-        elif action == 'update':
-            self.router.add_api_route(
-                '/{%s}' % self.primary_key,
-                update_(self),
-                methods=['PATCH'],
-                response_model=self.cls.schema,
-                summary=f'Update {self.resource_name}'
-            )
-        elif action == 'delete':
-            self.router.add_api_route(
-                '/{%s}' % self.primary_key,
-                delete_(self),
-                methods=['DELETE'],
-                response_model=ResultResponse,
-                summary=f'Delete {self.resource_name}'
-            )
-        else:
-            detail = extra.get('detail')
-            methods = extra.get('methods')
-            schema_in_annotation = extra.get('schema_in_annotation')
-            path = '/{%s}' % self.primary_key if detail else ''
-            self.router.add_api_route(
-                f"{path}/{action.replace('_', '-')}",
-                self.get_endpoint(
-                    action,
-                    detail,
-                    methods=methods,
-                    schema_in_annotation=schema_in_annotation,
-                ),
-                methods=methods,
-                summary=f"{action.replace('_', ' ')}"
-            )
+        pass
 
 
 # noinspection PyProtectedMember
@@ -337,26 +165,4 @@ class ServicerGenerator(Generator):
 
     def add_servicer(self, action, extra):
 
-        response_pb = None
-        method = f'{action.capitalize()}{self.cls._get_rpc_object(action)}'
-
-        if action == 'list':
-            response_pb = self.app.pb2.ListResponse
-        elif action == 'create':
-            response_pb = self.app.pb2.ItemResponse
-        elif action == 'get':
-            response_pb = self.app.pb2.ItemResponse
-        elif action == 'update':
-            response_pb = self.app.pb2.ItemResponse
-        elif action == 'delete':
-            response_pb = self.app.pb2.ResultResponse
-
-        def servicer(_, request, context):
-            resource = self.cls(
-                request,
-                context,
-                response_pb,
-            )
-            return getattr(resource, action)()
-
-        setattr(self.app._rpc_servicer, method, servicer)
+        pass

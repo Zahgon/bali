@@ -20,9 +20,7 @@ class ModelResource(Resource):
 
     @action()
     def list(self, schema_in: ListRequest = None):
-        return self.model.io.query().filter(
-            *get_filters_expr(self.model, **schema_in.filters)
-        )
+        pass
 
     @action()
     def get(self, pk=None):
@@ -31,7 +29,7 @@ class ModelResource(Resource):
     @action()
     def create(self, schema_in: schema = None):
         # noinspection PyUnresolvedReferences
-        return self.model.io.create(**schema_in.dict())
+        pass
 
     @action()
     def update(self, schema_in: schema = None, pk=None):
@@ -45,6 +43,4 @@ class ModelResource(Resource):
 
     @action()
     def delete(self, pk=None):
-        item = self.model.io.first(id=pk)
-        item.delete()
-        return {'id': pk, 'result': True}
+        pass

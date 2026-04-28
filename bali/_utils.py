@@ -6,33 +6,14 @@ from pydantic import BaseModel
 
 
 def singleton(cls):
-    _instance = {}
-
-    def inner(*args, **kwargs):
-        if cls not in _instance:
-            _instance[cls] = cls(*args, **kwargs)
-        return _instance[cls]
-
-    def __clear__():
-        _instance.clear()
-
-        from bali.declarative import API
-        # noinspection PyProtectedMember
-        API._clear()
-
-    inner.__clear__ = __clear__
-
-    return inner
+    pass
 
 
 ServiceAdderNamePattern = re.compile(r"^add_.*_to_server$")
 
 
 def get_service_adder(module) -> Callable[[object, Server], None]:
-    namespace = vars(module)
-    for i in dir(module):
-        if ServiceAdderNamePattern.match(i):
-            return namespace[i]
+    pass
 
 
 def pluralize(noun):
@@ -44,14 +25,7 @@ def pluralize(noun):
     :param noun:
     :return:
     """
-    if re.search('[sxz]$', noun):
-        return re.sub('$', 'es', noun)
-    elif re.search('[^aeioudgkprt]h$', noun):
-        return re.sub('$', 'es', noun)
-    elif re.search('[aeiou]y$', noun):
-        return re.sub('y$', 'ies', noun)
-    else:
-        return noun + 's'
+    pass
 
 
 def parse_dict(item: Any, schema: BaseModel = None):

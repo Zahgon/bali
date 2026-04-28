@@ -49,35 +49,12 @@ OPERATORS = {
 
 
 def get_filters_expr(cls, **filters):
-    if not callable(cls):
-        raise OperatorModelError('Operator model must provide')
-
-    expressions = []
-    for attr, value in filters.items():
-        if OPERATOR_SPLITTER in attr:
-            attr_name, op_name = attr.rsplit(OPERATOR_SPLITTER, 1)
-            if op_name not in OPERATORS:
-                raise KeyError(
-                    'Expression `{}` has incorrect '
-                    'operator `{}`'.format(attr, op_name)
-                )
-            op = OPERATORS[op_name]
-        else:
-            attr_name, op = attr, operators.eq
-
-        column = getattr(cls, attr_name)
-        expressions.append(op(column, value))
-
-    return expressions
+    pass
 
 
 def dj_lookup_to_sqla(expression: str) -> Tuple:
-    col_name, op_name = expression, "exact"
-    if OPERATOR_SPLITTER in col_name:
-        col_name, op_name = col_name.rsplit(OPERATOR_SPLITTER, 1)
-    return OPERATORS[op_name], col_name
+    pass
 
 
 def dj_ordering_to_sqla(expression: str):
-    wrapper = desc if expression.startswith(REVERSER) else asc
-    return wrapper(expression.lstrip(REVERSER))
+    pass

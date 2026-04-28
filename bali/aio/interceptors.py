@@ -20,20 +20,11 @@ class ProcessInterceptor(ServerInterceptor):
         pass
 
     def teardown(self):
-        try:
-            db.s.remove()
-        except Exception:
-            pass
+        pass
 
     async def intercept_service(
         self,
         continuation: Callable,
         handler_call_details: grpc.HandlerCallDetails,
     ) -> Any:
-        self.setup()
-        try:
-            result = await continuation(handler_call_details)
-        finally:
-            self.teardown()
-
-        return result
+        pass

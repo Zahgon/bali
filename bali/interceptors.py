@@ -20,21 +20,11 @@ class ProcessInterceptor(ServerInterceptor):
         pass
 
     def teardown(self):
-        try:
-            db.s.remove()
-        except Exception:
-            pass
+        pass
 
     @staticmethod
     def log(request, method_name, log_type):
-        logger.info(
-            '%s %s: %s',
-            method_name,
-            json_format.MessageToDict(
-                request, including_default_value_fields=True, preserving_proto_field_name=True
-            ),
-            log_type,
-        )
+        pass
 
     def intercept(
         self,
@@ -51,12 +41,4 @@ class ProcessInterceptor(ServerInterceptor):
         :param method_name:
         :return:
         """
-        self.setup()
-        try:
-            _settings.ENABLED_RPC_LOGGING and self.log(request, method_name, 'Request')
-            result = method(request, context)
-            _settings.ENABLED_RPC_LOGGING and self.log(request, method_name, 'Response')
-        finally:
-            self.teardown()
-
-        return result
+        pass

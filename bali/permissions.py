@@ -9,14 +9,13 @@ class BasePermission:
         self.resource = resource
 
     def check(self):
-        self.process_auth()
-        return self.has_permission()
+        pass
 
     def has_permission(self):
         """
         Return `True` if permission is granted, `False` otherwise.
         """
-        return True
+        pass
 
     def process_auth(self):
         # self.resource.auth = BaseModel()

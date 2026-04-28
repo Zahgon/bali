@@ -11,4 +11,4 @@ class Event(BaseModel):
 
     @property
     def amqp_name(self):
-        return self.__amqp_name__
+        pass

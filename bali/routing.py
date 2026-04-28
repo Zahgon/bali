@@ -19,42 +19,25 @@ class APIRoute(GzipRoute):
     @staticmethod
     def _inject_scoped_session_clear(endpoint: callable):
         @functools.wraps(endpoint)
-        def injected_endpoint(*args, **kwargs):
-            try:
-                # hack Resource list action endpoint
-                # ignored all query params in `kwargs`
-                if endpoint.__qualname__ == 'RouterGenerator._list.<locals>.route':
-                    return endpoint(*args, **{'request': kwargs.get('request')})
-                return endpoint(*args, **kwargs)
-            finally:
-                try:
-                    db.s.remove()
-                except DBSetupException:
-                    pass
-
-        return injected_endpoint
+        pass
 
 
 class APIRouter(FastAPIRouter):
     def add_api_route(self, *args, **kwargs):
-        kwargs.update(route_class_override=APIRoute)
-        return super().add_api_route(*args, **kwargs)
+        pass
 
     def get(self, path, *args, **kwargs):
         self.remove_api_route(path, ['GET'])
         return super().get(path, *args, **kwargs)
 
     def post(self, path, *args, **kwargs):
-        self.remove_api_route(path, ['POST'])
-        return super().post(path, *args, **kwargs)
+        pass
 
     def patch(self, path, *args, **kwargs):
-        self.remove_api_route(path, ['PATCH'])
-        return super().patch(path, *args, **kwargs)
+        pass
 
     def delete(self, path, *args, **kwargs):
-        self.remove_api_route(path, ['DELETE'])
-        return super().delete(path, *args, **kwargs)
+        pass
 
     def remove_api_route(self, path: str, methods: List[str]):
         methods = set(methods)

@@ -12,10 +12,7 @@ class ServiceMixin:
 
     def teardown(self):
         # noinspection PyBroadException
-        try:
-            db.remove()
-        except Exception:
-            pass
+        pass
 
     def __getattribute__(self, attr, *args, **kwargs):
         if attr in ['setup', 'teardown']:

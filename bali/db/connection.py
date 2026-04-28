@@ -57,37 +57,7 @@ class DB:
         **kwargs
     ):
 
-        type_checker = TypeChecker(database_uri)
-
-        engine_options = engine_options or {}
-        if not type_checker.is_sqlite:
-            engine_options.setdefault("pool_size", 5)
-            engine_options.setdefault("pool_recycle", 2 * 60 * 60)
-
-        session_options = session_options or {}
-        # developers need to know when the ORM object needs to reload
-        # from the db
-        session_options.setdefault("expire_on_commit", False)
-
-        # Sync mode db instance
-        self._db = SQLAlchemy(
-            database_uri,
-            engine_options=engine_options,
-            session_options=session_options,
-        )
-        self._db.Model = self._db.registry.generate_base(
-            cls=BaseModel,
-            name="Model",
-            metaclass=AsyncModelDeclarativeMeta,
-        )
-
-        self._async_engine = create_async_engine(type_checker.async_uri)
-
-        self.async_session = sessionmaker(
-            self._async_engine,
-            class_=AsyncSession,
-            expire_on_commit=False,
-        )
+        pass
 
     def __getattribute__(self, attr, *args, **kwargs):
         try:
@@ -128,7 +98,7 @@ class TypeChecker:
 
     @property
     def is_sqlite(self):
-        return self.database_uri.startswith('sqlite')
+        pass
 
     @property
     def is_mysql(self):
@@ -144,15 +114,7 @@ class TypeChecker:
         Transform populate database schema to async format,
         which is used by SQLA-Wrapper
         """
-        uri = self.database_uri
-        database_schema_async_maps = [
-            ('sqlite://', 'sqlite+aiosqlite://'),
-            ('mysql+pymysql://', 'mysql+aiomysql://'),
-            ('postgres://', 'postgresql+asyncpg://'),
-        ]
-        for sync_schema, async_schema in database_schema_async_maps:
-            uri = uri.replace(sync_schema, async_schema)
-        return uri
+        pass
 
 
 class AsyncModelDeclarativeMeta(DeclarativeMeta):
@@ -202,12 +164,4 @@ class AsyncModelDeclarativeMeta(DeclarativeMeta):
 
 
 def setup_manager(manager, model, prefix=''):
-    if any([manager.db is None, manager.model is None]):
-        manager = type(
-            f'{prefix.upper()}{manager.__qualname__}',
-            manager.__bases__,
-            dict(manager.__dict__),
-        )
-        setattr(manager, 'db', model._db)
-        setattr(manager, 'model', model)
-    return manager
+    pass

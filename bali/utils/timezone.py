@@ -14,24 +14,23 @@ NotAwareDescription = "expects an aware datetime"
 
 
 def get_current_timezone() -> TzInfoType:
-    tz_info = os.environ.get("TZ", DEFAULT_TZ_INFO)
-    return pytz.timezone(tz_info)
+    pass
 
 
 def get_current_timezone_name() -> str:
-    return get_current_timezone().tzname(None)
+    pass
 
 
 def now() -> datetime:
-    return datetime.now(pytz.utc)
+    pass
 
 
 def is_aware(value: datetime) -> bool:
-    return value.utcoffset() is not None
+    pass
 
 
 def is_naive(value: datetime) -> bool:
-    return value.utcoffset() is None
+    pass
 
 
 def make_aware(
@@ -40,16 +39,7 @@ def make_aware(
         timezone: StrTzInfoType = None,
         is_dst: bool = False,
 ) -> datetime:
-    assert is_naive(value), "expects a naive datetime"
-
-    if timezone is None:
-        timezone = get_current_timezone()
-    elif isinstance(timezone, str):
-        timezone = pytz.timezone(timezone)
-    else:
-        pass
-
-    return timezone.localize(value, is_dst=is_dst)
+    pass
 
 
 def make_naive(
@@ -57,29 +47,15 @@ def make_naive(
         *,
         timezone: StrTzInfoType = None,
 ) -> datetime:
-    assert is_aware(value), NotAwareDescription
-
-    if timezone is None:
-        timezone = get_current_timezone()
-    elif isinstance(timezone, str):
-        timezone = pytz.timezone(timezone)
-    else:
-        pass
-
-    return value.astimezone(timezone).replace(tzinfo=None)
+    pass
 
 
 def localtime(value: datetime = None, timezone: StrTzInfoType = None) -> datetime:
-    value, timezone = value or now(), timezone or get_current_timezone()
-    if isinstance(timezone, str):
-        timezone = pytz.timezone(timezone)
-
-    assert is_aware(value), NotAwareDescription
-    return value.astimezone(timezone)
+    pass
 
 
 def localdate(value: datetime = None, timezone: StrTzInfoType = None) -> date:
-    return localtime(value, timezone).date()
+    pass
 
 
 GRANULARITY = Literal["year", "month", "week", "day"]
@@ -91,21 +67,7 @@ def start_of(
     *,
     timezone: StrTzInfoType = None,
 ) -> datetime:
-    value = localtime(value, timezone=timezone)
-    if granularity == "year":
-        result = value.replace(month=1, day=1)
-    elif granularity == "month":
-        result = value.replace(day=1)
-    elif granularity == "week":
-        result = value - timedelta(
-            days=calendar.weekday(value.year, value.month, value.day)
-        )
-    elif granularity == "day":
-        result = value
-    else:
-        raise ValueError("Granularity must be year, month, week or day")
-
-    return make_aware(datetime.combine(result, time.min))
+    pass
 
 
 def end_of(
@@ -114,18 +76,4 @@ def end_of(
     *,
     timezone: StrTzInfoType = None,
 ) -> datetime:
-    value = localtime(value, timezone=timezone)
-    if granularity == "year":
-        result = value.replace(month=12, day=31)
-    elif granularity == "month":
-        result = value + relativedelta(day=1, months=1, days=-1)
-    elif granularity == "week":
-        result = value + timedelta(
-            days=6 - calendar.weekday(value.year, value.month, value.day)
-        )
-    elif granularity == "day":
-        result = value
-    else:
-        raise ValueError("Granularity must be year, month, week or day")
-
-    return make_aware(datetime.combine(result, time.max))
+    pass
